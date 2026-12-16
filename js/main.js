@@ -10,7 +10,7 @@
    04. Smooth scroll (Lenis + ScrollTrigger)
    05. Preloader
    06. Navbar, mobile menu, scroll UI
-   07. Cursor & magnetic buttons
+   07. Cursor
    08. Text, image, swirl & parallax animations
    09. Home: hero, showcase, steps, countdown, stats, testimonials, CTA
    10. Templates page
@@ -430,22 +430,6 @@
     });
   };
 
-  const initMagnetic = () => {
-    if (!finePointer || reduceMotion || !hasGSAP) return;
-    $$('.magnetic').forEach((el) => {
-      const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' });
-      const yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' });
-      el.addEventListener('pointermove', (e) => {
-        const r = el.getBoundingClientRect();
-        xTo((e.clientX - (r.left + r.width / 2)) * 0.3);
-        yTo((e.clientY - (r.top + r.height / 2)) * 0.4);
-      });
-      el.addEventListener('pointerleave', () => {
-        gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.4)' });
-      });
-    });
-  };
-
   /* ========================================================================
      08. TEXT, IMAGE, SWIRL & PARALLAX ANIMATIONS
      ======================================================================== */
@@ -833,8 +817,17 @@
 
         if (!hasFlip || reduceMotion) { apply(); return; }
         gsap.set(cards, { rotationX: 0, rotationY: 0, opacity: 1, y: 0 });
+        gsap.killTweensOf(grid);
+        grid.style.height = '';
+        const fromH = grid.offsetHeight;
         const state = Flip.getState(cards);
         apply();
+        const toH = grid.offsetHeight;
+        // Absolute positioning during Flip collapses the grid; hold its height so content below stays put.
+        gsap.fromTo(grid, { height: fromH }, {
+          height: toH, duration: 0.75, ease: 'power3.inOut',
+          onComplete: () => { grid.style.height = ''; hasST && ScrollTrigger.refresh(); },
+        });
         Flip.from(state, {
           duration: 0.75,
           ease: 'power3.inOut',
@@ -842,10 +835,63 @@
           absolute: true,
           onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.6, delay: 0.15 }),
           onLeave: (els) => gsap.to(els, { opacity: 0, scale: 0.85, duration: 0.4 }),
-          onComplete: () => hasST && ScrollTrigger.refresh(),
         });
       })
     );
+  };
+
+  /* ---- Pricing: swipeable snap slider on mobile ---- */
+  const initPricingSlider = () => {
+    const track = $('#priceTrack');
+    if (!track) return;
+    const cols = [...track.children];
+    const sw = $('.price-switch');
+    const btns = sw ? $$('button', sw) : [];
+    const dots = $$('.price-dots span');
+    const mq = window.matchMedia('(max-width: 767.98px)');
+    let current = -1;
+
+    const setActive = (i) => {
+      if (i === current) return;
+      current = i;
+      cols.forEach((c, k) => { c.classList.toggle('is-dim', k !== i); c.classList.toggle('is-current', k === i); });
+      btns.forEach((b, k) => { b.classList.toggle('is-active', k === i); b.setAttribute('aria-pressed', String(k === i)); });
+      dots.forEach((d, k) => d.classList.toggle('is-active', k === i));
+      if (sw) sw.style.setProperty('--i', i);
+    };
+    const nearest = () => {
+      const mid = track.scrollLeft + track.clientWidth / 2;
+      let best = 0, dist = Infinity;
+      cols.forEach((c, k) => {
+        const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+        if (d < dist) { dist = d; best = k; }
+      });
+      return best;
+    };
+    const goTo = (i, smooth = true) => {
+      const c = cols[i];
+      track.scrollTo({ left: c.offsetLeft - (track.clientWidth - c.offsetWidth) / 2, behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
+    };
+
+    let raf = 0;
+    track.addEventListener('scroll', () => {
+      if (!mq.matches || raf) return;
+      raf = requestAnimationFrame(() => { raf = 0; setActive(nearest()); });
+    }, { passive: true });
+    btns.forEach((b, k) => b.addEventListener('click', () => { setActive(k); goTo(k); }));
+
+    const sync = () => {
+      if (mq.matches) {
+        current = -1;
+        goTo(1, false);
+        setActive(1);
+      } else {
+        cols.forEach((c) => c.classList.remove('is-dim', 'is-current'));
+        current = -1;
+      }
+    };
+    sync();
+    mq.addEventListener ? mq.addEventListener('change', sync) : mq.addListener(sync);
   };
 
   /* ---- How it works: path draws with scroll (scrub) ---- */
@@ -932,27 +978,39 @@
   const initTestimonials = () => {
     const el = $('.testi-swiper');
     if (!el || typeof window.Swiper === 'undefined') return;
-    // Loop mode with centered "auto" slides needs extra slides: clone the set once
-    const wrapper = $('.swiper-wrapper', el);
-    Array.from(wrapper.children).forEach((slide) => {
-      const copy = slide.cloneNode(true);
-      copy.setAttribute('aria-hidden', 'true');
-      wrapper.appendChild(copy);
-    });
-    // eslint-disable-next-line no-new
-    new Swiper(el, {
-      effect: 'coverflow',
-      centeredSlides: true,
-      slidesPerView: 'auto',
+    const stage = el.closest('.testi-stage');
+    const thumbs = $$('.testi-thumb', stage);
+    const count = $('.testi-count b', stage);
+    const bar = $('.testi-progress span', stage);
+
+    const sync = (sw) => {
+      const i = sw.realIndex;
+      thumbs.forEach((t, k) => { t.classList.toggle('is-active', k === i); t.setAttribute('aria-pressed', String(k === i)); });
+      if (count) count.textContent = String(i + 1).padStart(2, '0');
+      const active = thumbs[i];
+      const row = active && active.parentElement;
+      if (row && row.scrollWidth > row.clientWidth) {
+        row.scrollTo({ left: active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2, behavior: 'smooth' });
+      }
+    };
+
+    const swiper = new Swiper(el, {
+      effect: 'fade',
+      fadeEffect: { crossFade: true },
       loop: true,
+      speed: 800,
       grabCursor: true,
-      speed: 900,
-      autoplay: reduceMotion ? false : { delay: 4500, disableOnInteraction: false, pauseOnMouseEnter: true },
-      coverflowEffect: { rotate: 0, stretch: 0, depth: 180, modifier: 1.2, slideShadows: false },
-      pagination: { el: $('.swiper-pagination', el), clickable: true },
+      autoplay: reduceMotion ? false : { delay: 6000, disableOnInteraction: false, pauseOnMouseEnter: true },
+      navigation: { prevEl: $('.testi-prev', stage), nextEl: $('.testi-next', stage) },
       keyboard: { enabled: true },
       a11y: { enabled: true, prevSlideMessage: 'Previous testimonial', nextSlideMessage: 'Next testimonial' },
+      on: {
+        init: sync,
+        slideChange: sync,
+        autoplayTimeLeft: (sw, time, progress) => { if (bar) bar.style.transform = 'scaleX(' + (1 - progress) + ')'; },
+      },
     });
+    thumbs.forEach((t) => t.addEventListener('click', () => swiper.slideToLoop(Number(t.dataset.slide))));
   };
 
   /* ---- Final CTA floating hearts ---- */
@@ -1329,6 +1387,7 @@
 
     // Render dynamic content before measuring anything
     initHomeShowcase();
+    initPricingSlider();
     initTemplatesPage();
     initModals();
     initCountdown();
@@ -1339,7 +1398,6 @@
     initHeroCanvas();
     initHeroTilt();
     initPhoneCarousel();
-    initMagnetic();
 
     // Hide hero pieces right away so they can animate in after the preloader
     const playHero = prepareHeroIntro();
