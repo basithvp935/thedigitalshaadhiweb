@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
 
   <!-- Site styles -->
-  <link rel="stylesheet" href="css/style.css?v=20261216l">
+  <link rel="stylesheet" href="css/style.css?v=20261229i">
 
   <!-- Apply saved theme before first paint (prevents a flash of the wrong theme) -->
   <script>
@@ -123,7 +123,7 @@
           </ol>
         </nav>
         <h1 id="pageTitle" data-split>Find Your <span class="script text-foil shimmer">Perfect</span> Invitation</h1>
-        <p class="lead-serif">Video invites, e-cards, save the dates and wedding websites for every tradition and every ritual.</p>
+        <p class="lead-serif">Real, live digital invitations from TheDigitalShaadhi. Tap any design to open it, then pick your favourite and we will make it yours.</p>
       </div>
     </section>
 
@@ -134,23 +134,22 @@
           <div class="search-field">
             <i class="bi bi-search" aria-hidden="true"></i>
             <label class="visually-hidden" for="tplSearch">Search templates</label>
-            <input type="search" id="tplSearch" placeholder="Search name, tradition or couple…" autocomplete="off">
+            <input type="search" id="tplSearch" placeholder="Search a design, e.g. envelope, temple…" autocomplete="off">
           </div>
-          <div class="chips" role="group" aria-label="Filter by category">
+          <div class="chips" role="group" aria-label="Filter by plan">
             <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">All</button>
-            <button class="chip" type="button" data-filter="card" aria-pressed="false">Wedding Card</button>
-            <button class="chip" type="button" data-filter="video" aria-pressed="false">Video Invite</button>
-            <button class="chip" type="button" data-filter="save-date" aria-pressed="false">Save the Date</button>
-            <button class="chip" type="button" data-filter="haldi" aria-pressed="false">Haldi / Mehendi</button>
-            <button class="chip" type="button" data-filter="website" aria-pressed="false">Wedding Website</button>
+            <button class="chip" type="button" data-filter="normal" aria-pressed="false">Normal</button>
+            <button class="chip" type="button" data-filter="basic" aria-pressed="false">Basic</button>
+            <button class="chip" type="button" data-filter="premium" aria-pressed="false"><i class="bi bi-gem" aria-hidden="true"></i> Premium</button>
+            <button class="chip" type="button" data-filter="royal" aria-pressed="false"><i class="bi bi-award" aria-hidden="true"></i> Royal</button>
           </div>
           <div>
             <label class="visually-hidden" for="tplSort">Sort templates</label>
             <select class="sort-select" id="tplSort">
-              <option value="popular">Most Popular</option>
-              <option value="newest">Newest</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
+              <option value="order">Design Order</option>
+              <option value="name">Name: A to Z</option>
+              <option value="tier-asc">Normal to Royal</option>
+              <option value="tier-desc">Royal to Normal</option>
             </select>
           </div>
         </div>
@@ -161,21 +160,18 @@
     <section class="section pt-4" aria-label="Invitation templates">
       <div class="container">
         <p class="results-count" id="resultsCount" aria-live="polite"></p>
-        <div class="tpl-grid" id="allTemplates"></div>
+        <div class="tpl-grid live-grid" id="allTemplates"></div>
 
         <div class="empty-state" id="emptyState" role="status">
           <i class="bi bi-envelope-paper-heart" aria-hidden="true"></i>
           <h3>No invitations found</h3>
-          <p>Try another word or category. Or tell us your idea and we will design it for you.</p>
+          <p>Try another word or plan. Or tell us your idea and we will design it for you.</p>
           <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
             <button class="btn-lux btn-outline-lux btn-sm-lux" type="button" id="resetFilters">Clear Filters</button>
             <a class="btn-lux btn-primary-lux btn-sm-lux" href="contact.html">Request a Custom Design</a>
           </div>
         </div>
 
-        <div class="load-more-wrap">
-          <button class="btn-lux btn-outline-lux magnetic" type="button" id="loadMore"><i class="bi bi-plus-lg" aria-hidden="true"></i> Load More Templates</button>
-        </div>
       </div>
     </section>
 
@@ -277,6 +273,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Flip.min.js" defer></script>
   <script src="https://unpkg.com/aos@2.3.4/dist/aos.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="js/main.js?v=20261216l" defer></script>
+  <script src="js/main.js?v=20261229i" defer></script>
 </body>
 </html>

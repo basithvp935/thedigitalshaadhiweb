@@ -93,6 +93,49 @@
     website: { label: 'Wedding Website', icon: 'bi-laptop' },
   };
 
+  // Price tiers used by the home showcase filter
+  const TIERS = [
+    { id: 'normal', label: 'Normal', max: 649 },
+    { id: 'basic', label: 'Basic', max: 999 },
+    { id: 'premium', label: 'Premium', max: 1999 },
+    { id: 'royal', label: 'Royal', max: Infinity },
+  ];
+  const tierOf = (price) => TIERS.find((t) => price <= t.max);
+  const TIER_LABEL = { normal: 'Normal', basic: 'Basic', premium: 'Premium', royal: 'Royal' };
+
+  // Live invitation designs shown in the home "Signature Invitation Templates" section
+  const LIVE_DESIGNS = [
+    { name: 'Lavender Envelope', tier: 'normal', url: 'https://thedigitalshaadhi3.vercel.app/invite.html' },
+    { name: 'Bride & Groom Nikkah', tier: 'premium', url: 'https://weddinginvitation-one-lyart.vercel.app/' },
+    { name: 'Royal Palace Gate', tier: 'royal', url: 'https://thedigitalshaadhi4.vercel.app/' },
+    { name: 'Temple Doors', tier: 'royal', url: 'https://thedigitalshaadhi1.vercel.app/' },
+    { name: 'Blush Floral Envelope', tier: 'basic', url: 'https://thedigitalshaadhi2.vercel.app/' },
+    { name: 'Temple Sunset', tier: 'premium', url: 'https://kalidas-weds-nathiya.netlify.app/' },
+    { name: 'Crimson Wax Seal', tier: 'basic', url: 'https://zahak-wedding-invitation.netlify.app/' },
+    { name: 'Ivory Envelope', tier: 'normal', url: 'https://nikkah123.netlify.app/' },
+    { name: 'Burgundy Ribbon', tier: 'premium', url: 'https://wedding-invitation-taupe-rho.vercel.app/' },
+    { name: 'Emerald Seal', tier: 'normal', url: 'https://weddingcard1-five.vercel.app/' },
+  ];
+  const liveCardHTML = (d, i) => {
+    const n = String(i + 1).padStart(2, '0');
+    const label = TIER_LABEL[d.tier];
+    return `
+      <article class="tpl-card live-card" data-tier="${d.tier}">
+        <a class="live-link" href="${d.url}" target="_blank" rel="noopener" aria-label="Open Design ${i + 1}, ${escapeHTML(d.name)} (${label}), live invitation in a new tab">
+          <div class="live-media">
+            <img src="assets/images/showcase/design-${n}.jpg" alt="Design ${i + 1}: ${escapeHTML(d.name)} digital wedding invitation" width="720" height="900" loading="lazy">
+          </div>
+          <div class="live-body">
+            <div>
+              <h3 class="tpl-name">${escapeHTML(d.name)}</h3>
+              <p class="live-meta"><span class="live-tier tpl-tier--${d.tier}">${label}</span> Design ${n}</p>
+            </div>
+            <span class="live-go" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
+          </div>
+        </a>
+      </article>`;
+  };
+
   /**
    * Template catalogue. `featured` items appear on the home page.
    * popularity: higher = more popular. added: ISO date for "Newest" sort.
@@ -104,7 +147,7 @@
     { id: 'emerald-nikah', name: 'Emerald Nikah Noor', category: 'card', price: 799, rating: 4.9, tag: '', img: '1469371670807-013ccf25f16a', theme: 'emerald', couple: ['Zoya', 'Arhaan'], date: '05 · 03 · 2027', blessing: 'بسم الله الرحمن الرحيم', label: 'Nikah Ceremony', venue: 'Noor Mahal, Hyderabad', tradition: 'Muslim Nikah', popularity: 88, added: '2026-08-08', featured: true },
     { id: 'anand-karaj-heritage', name: 'Anand Karaj Heritage', category: 'video', price: 1299, rating: 5.0, tag: 'Trending', img: '1630526720753-aa4e71acf67d', theme: 'midnight', couple: ['Simran', 'Arjun'], date: '18 · 01 · 2027', blessing: 'ੴ ਸਤਿ ਨਾਮੁ', label: 'Anand Karaj', venue: 'Gurudwara Sahib, Amritsar', tradition: 'Sikh Anand Karaj', popularity: 93, added: '2026-09-30', featured: true },
     { id: 'blush-save-the-date', name: 'Blush Save the Date', category: 'save-date', price: 499, rating: 4.8, tag: 'New', img: '1621621667797-e06afc217fb0', theme: 'blush', couple: ['Isha', 'Rohan'], date: '14 · 02 · 2027', blessing: 'Save the Date', label: 'Save the Date', venue: 'Goa', tradition: 'Minimal Destination', popularity: 86, added: '2026-12-01', featured: true },
-    { id: 'rajwada-website', name: 'Rajwada Wedding Website', category: 'website', price: 2999, oldPrice: 3999, rating: 4.9, tag: 'Premium', img: '1587271636175-90d58cdad458', theme: 'maroon', couple: ['Diya', 'Aditya'], date: '28 · 01 · 2027', blessing: '॥ शुभ विवाह ॥', label: 'Our Wedding', venue: 'City Palace, Jaipur', tradition: 'Royal Rajasthani', popularity: 91, added: '2026-07-19', featured: true },
+    { id: 'rajwada-website', name: 'Rajwada Wedding Website', category: 'website', price: 2999, oldPrice: 3999, rating: 4.9, tag: 'Signature', img: '1587271636175-90d58cdad458', theme: 'maroon', couple: ['Diya', 'Aditya'], date: '28 · 01 · 2027', blessing: '॥ शुभ विवाह ॥', label: 'Our Wedding', venue: 'City Palace, Jaipur', tradition: 'Royal Rajasthani', popularity: 91, added: '2026-07-19', featured: true },
     { id: 'mehendi-rang', name: 'Mehendi Rang Night', category: 'haldi', price: 649, rating: 4.7, tag: '', img: '1621801306185-8c0ccf9c8eb8', theme: 'emerald', couple: ['Kavya', 'Dev'], date: '09 · 02 · 2027', blessing: 'मेहंदी की रात', label: 'Mehendi Night', venue: 'Bagh-e-Noor Lawns, Lucknow', tradition: 'Mehendi', popularity: 84, added: '2026-05-11', featured: true },
     { id: 'goa-sunset', name: 'Goa Sunset Destination', category: 'save-date', price: 899, rating: 4.8, tag: '', img: '1537633552985-df8429e8048b', theme: 'ivory', couple: ['Tara', 'Neil'], date: '21 · 12 · 2026', blessing: 'Save the Date', label: 'Destination Wedding', venue: 'Candolim Beach, Goa', tradition: 'Christian Destination', popularity: 80, added: '2026-04-03' },
     { id: 'temple-bells', name: 'Kanjeevaram Temple Bells', category: 'card', price: 749, rating: 4.8, tag: '', img: '1617627143750-d86bc21e42bb', theme: 'haldi', couple: ['Lakshmi', 'Karthik'], date: '07 · 02 · 2027', blessing: '॥ शुभ मुहूर्त ॥', label: 'Kalyanam', venue: 'Kapaleeshwarar Hall, Chennai', tradition: 'South Indian', popularity: 82, added: '2026-10-12' },
@@ -123,7 +166,7 @@
     const cat = CATEGORIES[t.category];
     const tagClass = t.tag === 'New' ? ' tpl-tag--new' : '';
     return `
-      <article class="tpl-card" data-id="${t.id}" data-category="${t.category}" data-cursor="view">
+      <article class="tpl-card" data-id="${t.id}" data-category="${t.category}" data-tier="${tierOf(t.price).id}" data-cursor="view">
         <div class="tpl-media">
           <img src="${unsplash(t.img, 600, 750)}" alt="${escapeHTML(t.name)} invitation template background" loading="lazy" width="600" height="750">
           <div class="tpl-paper theme-${t.theme}" aria-hidden="true">
@@ -143,7 +186,7 @@
         <div class="tpl-body">
           <div>
             <h3 class="tpl-name">${escapeHTML(t.name)}</h3>
-            <p class="tpl-cat">${cat.label}</p>
+            <p class="tpl-cat">${cat.label} <span class="tpl-tier tpl-tier--${tierOf(t.price).id}">${tierOf(t.price).label}</span></p>
           </div>
           <div class="tpl-meta">
             <span class="tpl-price">${t.oldPrice ? `<s>${formatINR(t.oldPrice)}</s>` : ''}${formatINR(t.price)}</span>
@@ -796,8 +839,8 @@
   const initHomeShowcase = () => {
     const grid = $('#homeTemplates');
     if (!grid) return;
-    const featured = TEMPLATES.filter((t) => t.featured).slice(0, 8);
-    grid.innerHTML = featured.map(cardHTML).join('');
+    grid.innerHTML = LIVE_DESIGNS.map(liveCardHTML).join('');
+    const showsFor = (card, filter) => filter === 'all' || card.dataset.tier === filter;
     revealCards($$('.tpl-card', grid));
     initCardTilt(grid);
 
@@ -813,7 +856,7 @@
         moveIndicator(tabsWrap);
         const filter = tab.dataset.filter;
         const cards = $$('.tpl-card', grid);
-        const apply = () => cards.forEach((c) => c.classList.toggle('is-hidden', filter !== 'all' && c.dataset.category !== filter));
+        const apply = () => cards.forEach((c) => c.classList.toggle('is-hidden', !showsFor(c, filter)));
 
         if (!hasFlip || reduceMotion) { apply(); return; }
         gsap.set(cards, { rotationX: 0, rotationY: 0, opacity: 1, y: 0 });
@@ -1037,58 +1080,47 @@
     const search = $('#tplSearch');
     const sort = $('#tplSort');
     const chips = $$('.chip[data-filter]');
-    const loadMore = $('#loadMore');
     const empty = $('#emptyState');
     const count = $('#resultsCount');
     const bar = $('.filter-bar');
-    const PAGE = 8;
+    const RANK = { normal: 0, basic: 1, premium: 2, royal: 3 };
+    const ITEMS = LIVE_DESIGNS.map((d, i) => ({ d, i }));
 
     const params = new URLSearchParams(window.location.search);
     const state = {
-      cat: CATEGORIES[params.get('category')] ? params.get('category') : 'all',
+      cat: TIER_LABEL[params.get('tier')] ? params.get('tier') : 'all',
       q: '',
-      sort: 'popular',
-      shown: PAGE,
+      sort: 'order',
     };
 
     const getList = () => {
       const q = state.q.trim().toLowerCase();
-      let list = TEMPLATES.filter((t) => {
-        if (state.cat !== 'all' && t.category !== state.cat) return false;
+      const list = ITEMS.filter(({ d, i }) => {
+        if (state.cat !== 'all' && d.tier !== state.cat) return false;
         if (!q) return true;
-        const hay = [t.name, CATEGORIES[t.category].label, t.tradition, t.couple.join(' '), t.tag].join(' ').toLowerCase();
-        return hay.includes(q);
+        return [d.name, TIER_LABEL[d.tier], 'design ' + (i + 1)].join(' ').toLowerCase().includes(q);
       });
       const sorters = {
-        popular: (a, b) => b.popularity - a.popularity,
-        newest: (a, b) => new Date(b.added) - new Date(a.added),
-        'price-asc': (a, b) => a.price - b.price,
-        'price-desc': (a, b) => b.price - a.price,
+        order: (a, b) => a.i - b.i,
+        name: (a, b) => a.d.name.localeCompare(b.d.name),
+        'tier-asc': (a, b) => RANK[a.d.tier] - RANK[b.d.tier] || a.i - b.i,
+        'tier-desc': (a, b) => RANK[b.d.tier] - RANK[a.d.tier] || a.i - b.i,
       };
-      return list.sort(sorters[state.sort] || sorters.popular);
+      return list.sort(sorters[state.sort] || sorters.order);
     };
 
     const animateIn = (cards) => {
       if (!hasGSAP || reduceMotion || !cards.length) return;
-      gsap.fromTo(cards, { opacity: 0, y: 40, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, stagger: 0.08, ease: 'power3.out', clearProps: 'transform' });
+      gsap.fromTo(cards, { opacity: 0, y: 40, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, stagger: 0.06, ease: 'power3.out', clearProps: 'transform' });
     };
 
-    const render = (append = false) => {
+    const render = () => {
       const list = getList();
-      const visible = list.slice(0, state.shown);
-      if (append) {
-        const already = grid.children.length;
-        const fresh = visible.slice(already);
-        grid.insertAdjacentHTML('beforeend', fresh.map(cardHTML).join(''));
-        animateIn(Array.from(grid.children).slice(already));
-      } else {
-        grid.innerHTML = visible.map(cardHTML).join('');
-        animateIn(Array.from(grid.children));
-      }
+      grid.innerHTML = list.map(({ d, i }) => liveCardHTML(d, i)).join('');
+      animateIn(Array.from(grid.children));
       empty.classList.toggle('is-visible', list.length === 0);
-      loadMore.hidden = state.shown >= list.length;
       count.textContent = list.length
-        ? `Showing ${visible.length} of ${list.length} template${list.length > 1 ? 's' : ''}`
+        ? `Showing ${list.length} of ${ITEMS.length} live design${ITEMS.length > 1 ? 's' : ''}`
         : '';
       if (hasST) ScrollTrigger.refresh();
     };
@@ -1099,18 +1131,16 @@
       chip.setAttribute('aria-pressed', String(active));
       chip.addEventListener('click', () => {
         state.cat = chip.dataset.filter;
-        state.shown = PAGE;
         chips.forEach((c) => { c.classList.toggle('is-active', c === chip); c.setAttribute('aria-pressed', String(c === chip)); });
         render();
       });
     });
-    search.addEventListener('input', debounce(() => { state.q = search.value; state.shown = PAGE; render(); }, 200));
+    search.addEventListener('input', debounce(() => { state.q = search.value; render(); }, 200));
     sort.addEventListener('change', () => { state.sort = sort.value; render(); });
-    loadMore.addEventListener('click', () => { state.shown += 4; render(true); });
 
     const reset = $('#resetFilters');
     if (reset) reset.addEventListener('click', () => {
-      state.q = ''; state.cat = 'all'; state.shown = PAGE; search.value = '';
+      state.q = ''; state.cat = 'all'; search.value = '';
       chips.forEach((c) => { const on = c.dataset.filter === 'all'; c.classList.toggle('is-active', on); c.setAttribute('aria-pressed', String(on)); });
       render();
       search.focus();
