@@ -95,26 +95,30 @@
 
   // Price tiers used by the home showcase filter
   const TIERS = [
-    { id: 'normal', label: 'Normal', max: 649 },
     { id: 'basic', label: 'Basic', max: 999 },
     { id: 'premium', label: 'Premium', max: 1999 },
     { id: 'royal', label: 'Royal', max: Infinity },
   ];
   const tierOf = (price) => TIERS.find((t) => price <= t.max);
-  const TIER_LABEL = { normal: 'Normal', basic: 'Basic', premium: 'Premium', royal: 'Royal' };
+  const TIER_LABEL = { basic: 'Basic', premium: 'Premium', royal: 'Royal' };
 
   // Live invitation designs shown in the home "Signature Invitation Templates" section
   const LIVE_DESIGNS = [
-    { name: 'Lavender Envelope', tier: 'normal', url: 'https://thedigitalshaadhi3.vercel.app/invite.html' },
+    { name: 'Lavender Envelope', tier: 'premium', url: 'https://thedigitalshaadhi3.vercel.app/invite.html' },
     { name: 'Bride & Groom Nikkah', tier: 'premium', url: 'https://weddinginvitation-one-lyart.vercel.app/' },
     { name: 'Royal Palace Gate', tier: 'royal', url: 'https://thedigitalshaadhi4.vercel.app/' },
     { name: 'Temple Doors', tier: 'royal', url: 'https://thedigitalshaadhi1.vercel.app/' },
-    { name: 'Blush Floral Envelope', tier: 'basic', url: 'https://thedigitalshaadhi2.vercel.app/' },
+    { name: 'Blush Floral Envelope', tier: 'premium', url: 'https://thedigitalshaadhi2.vercel.app/' },
     { name: 'Temple Sunset', tier: 'premium', url: 'https://kalidas-weds-nathiya.netlify.app/' },
-    { name: 'Crimson Wax Seal', tier: 'basic', url: 'https://zahak-wedding-invitation.netlify.app/' },
-    { name: 'Ivory Envelope', tier: 'normal', url: 'https://nikkah123.netlify.app/' },
+    { name: 'Crimson Wax Seal', tier: 'premium', url: 'https://zahak-wedding-invitation.netlify.app/' },
+    { name: 'Ivory Envelope', tier: 'basic', url: 'https://nikkah123.netlify.app/' },
     { name: 'Burgundy Ribbon', tier: 'premium', url: 'https://wedding-invitation-taupe-rho.vercel.app/' },
-    { name: 'Emerald Seal', tier: 'normal', url: 'https://weddingcard1-five.vercel.app/' },
+    { name: 'Emerald Seal', tier: 'basic', url: 'https://weddingcard1-five.vercel.app/' },
+    { name: 'Pearl Lace Gatefold', tier: 'royal', url: 'https://thedigitalshaadhi7.vercel.app/' },
+    { name: 'Shubh Vivah Doors', tier: 'royal', url: 'https://thedigitalshaadhi8.vercel.app/' },
+    { name: 'Sage & Blush Ribbon', tier: 'royal', url: 'https://thedigitalshaadhi9.vercel.app/' },
+    { name: 'Rose Palace Doors', tier: 'royal', url: 'https://thedigitalshaadhi10.vercel.app/' },
+    { name: 'Burgundy Lace Envelope', tier: 'premium', url: 'https://thedigitalshaadhi11.vercel.app/' },
   ];
   const liveCardHTML = (d, i) => {
     const n = String(i + 1).padStart(2, '0');
@@ -133,6 +137,9 @@
             <span class="live-go" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
           </div>
         </a>
+        <div class="live-action">
+          <button class="order-btn" type="button" data-order="${i}" aria-haspopup="dialog" aria-label="Order this design: ${escapeHTML(d.name)}"><i class="bi bi-bag-heart" aria-hidden="true"></i> Order This Design</button>
+        </div>
       </article>`;
   };
 
@@ -748,26 +755,33 @@
     if (!wrap) return;
     const phones = $$('.hero-phone', wrap);
     const dots = $$('.phone-dots span');
-    const positions = ['is-center', 'is-right', 'is-left'];
+    const positions = ['is-center', 'is-right', 'is-far-right', 'is-far-left', 'is-left']; // one per phone, clockwise
     let current = 0;
     let timer = null;
 
     const show = (index) => {
       current = (index + phones.length) % phones.length;
       phones.forEach((phone, i) => {
-        const offset = (i - current + phones.length) % phones.length; // 0 centre, 1 right, 2 left
+        const offset = (i - current + phones.length) % phones.length; // index into positions
         phone.classList.remove(...positions);
         phone.classList.add(positions[offset]);
         phone.setAttribute('aria-hidden', String(offset !== 0));
       });
       dots.forEach((d, i) => d.classList.toggle('is-active', i === current));
+      const design = LIVE_DESIGNS[Number(phones[current].dataset.design)];
+      $('#heroDesignName').textContent = design.name;
+      $('#heroDesignLink').href = design.url;
     };
     const start = () => { if (!reduceMotion && !timer) timer = setInterval(() => show(current + 1), 3800); };
     const stop = () => { clearInterval(timer); timer = null; };
 
     phones.forEach((phone, i) => phone.addEventListener('click', () => { if (i !== current) { show(i); stop(); start(); } }));
-    wrap.addEventListener('pointerenter', stop);
-    wrap.addEventListener('pointerleave', start);
+    // Hold still while someone is looking at a design or about to open it
+    const visual = wrap.closest('.hero-visual');
+    visual.addEventListener('pointerenter', stop);
+    visual.addEventListener('pointerleave', start);
+    visual.addEventListener('focusin', stop);
+    visual.addEventListener('focusout', start);
     document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
     show(0);
     start();
@@ -784,7 +798,7 @@
     const swirl = $('.hero-swirl path');
     gsap.set(words, { yPercent: 120, rotate: 4 });
     gsap.set('.hero-fade', { opacity: 0, y: 30 });
-    gsap.set('.phone-carousel, .phone-dots', { opacity: 0, y: 60 });
+    gsap.set('.phone-carousel, .hero-caption, .phone-dots', { opacity: 0, y: 60 });
 
     return () => {
       const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
@@ -792,7 +806,7 @@
         .to(words, { yPercent: 0, rotate: 0, duration: 1.2, stagger: 0.08, onComplete: () => restoreSplit(title) }, '-=0.5')
         .to(swirl, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut' }, '-=0.8')
         .to('.hero-fade:not(.eyebrow)', { opacity: 1, y: 0, duration: 0.9, stagger: 0.12 }, '-=1.3')
-        .to('.phone-carousel, .phone-dots', { opacity: 1, y: 0, duration: 1.4, stagger: 0.15, ease: 'power3.out' }, '-=1.4');
+        .to('.phone-carousel, .hero-caption, .phone-dots', { opacity: 1, y: 0, duration: 1.4, stagger: 0.15, ease: 'power3.out' }, '-=1.4');
     };
   };
 
@@ -1083,7 +1097,7 @@
     const empty = $('#emptyState');
     const count = $('#resultsCount');
     const bar = $('.filter-bar');
-    const RANK = { normal: 0, basic: 1, premium: 2, royal: 3 };
+    const RANK = { basic: 0, premium: 1, royal: 2 };
     const ITEMS = LIVE_DESIGNS.map((d, i) => ({ d, i }));
 
     const params = new URLSearchParams(window.location.search);
@@ -1160,6 +1174,75 @@
   /* ========================================================================
      11. PREVIEW + DEMO MODALS
      ======================================================================== */
+  /* ---- "Watch Demo": slides through every live design, one per phone ---- */
+  const initDemoSlider = () => {
+    const el = $('#demoModal');
+    if (!el || typeof window.bootstrap === 'undefined') return;
+    const track = $('#demoTrack');
+    const total = LIVE_DESIGNS.length;
+    let slides = [];
+    let current = 0;
+    let timer = null;
+    let manual = false; // once someone takes control, autoplay stays off
+
+    const show = (index) => {
+      current = (index + total) % total;
+      const half = Math.floor(total / 2);
+      slides.forEach((s, i) => {
+        const offset = ((i - current + total + half) % total) - half; // 0 centre, -1 left, 1 right
+        s.dataset.pos = Math.abs(offset) <= 2 ? offset : offset < 0 ? 'before' : 'after';
+        s.setAttribute('aria-hidden', String(offset !== 0));
+      });
+      const d = LIVE_DESIGNS[current];
+      $('#demoName').textContent = d.name;
+      $('#demoTier').textContent = TIER_LABEL[d.tier];
+      $('#demoTier').className = `live-tier tpl-tier--${d.tier}`;
+      $('#demoCount').textContent = `Design ${current + 1} of ${total}`;
+      $('#demoLive').href = d.url;
+    };
+    const stop = () => { clearInterval(timer); timer = null; };
+    const start = () => { if (!reduceMotion && !manual && !timer) timer = setInterval(() => show(current + 1), 2800); };
+    const go = (index) => { manual = true; stop(); show(index); };
+
+    el.addEventListener('show.bs.modal', () => {
+      if (!slides.length) {
+        track.innerHTML = LIVE_DESIGNS.map((d, i) => `
+          <div class="phone demo-phone">
+            <div class="phone-screen"><img src="assets/images/showcase/design-${String(i + 1).padStart(2, '0')}.jpg" alt="${escapeHTML(d.name)} invitation" width="720" height="900" draggable="false"></div>
+          </div>`).join('');
+        slides = $$('.demo-phone', track);
+        slides.forEach((s, i) => s.addEventListener('click', () => { if (i !== current) go(i); }));
+      }
+      manual = false;
+      show(0);
+      start();
+    });
+    el.addEventListener('hidden.bs.modal', stop);
+
+    const slider = $('.demo-slider', el);
+    slider.addEventListener('pointerenter', stop);
+    slider.addEventListener('pointerleave', () => { if (el.classList.contains('show')) start(); });
+    $('.demo-nav--prev', el).addEventListener('click', () => go(current - 1));
+    $('.demo-nav--next', el).addEventListener('click', () => go(current + 1));
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') go(current - 1);
+      if (e.key === 'ArrowRight') go(current + 1);
+    });
+    let startX = 0;
+    slider.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    slider.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) go(current + (dx < 0 ? 1 : -1));
+    });
+
+    // Close the demo first, then open the order form for the design on screen
+    $('#demoOrder').addEventListener('click', () => {
+      const btn = $(`[data-order="${current}"]`);
+      el.addEventListener('hidden.bs.modal', () => setTimeout(() => btn && btn.click(), 0), { once: true });
+      bootstrap.Modal.getOrCreateInstance(el).hide();
+    });
+  };
+
   const initModals = () => {
     const previewEl = $('#previewModal');
     if (previewEl && typeof window.bootstrap !== 'undefined') {
@@ -1196,18 +1279,193 @@
       });
     }
 
-    const demoEl = $('#demoModal');
-    if (demoEl) {
-      demoEl.addEventListener('show.bs.modal', () => {
-        $('#demoScreen').innerHTML = inviteHTML(TEMPLATES[0]); // re-render restarts the CSS animation
-        if (hasGSAP && !reduceMotion) gsap.fromTo('#demoModal .phone', { y: 40, opacity: 0, rotateY: -15 }, { y: 0, opacity: 1, rotateY: 0, duration: 1, ease: 'power3.out', delay: 0.1 });
-      });
-      demoEl.addEventListener('hidden.bs.modal', () => { $('#demoScreen').innerHTML = ''; });
-    }
+    initDemoSlider();
 
     // Pause smooth scrolling while any modal is open
     document.addEventListener('show.bs.modal', () => lenis && lenis.stop());
     document.addEventListener('hidden.bs.modal', () => lenis && lenis.start());
+  };
+
+  /* ========================================================================
+     11b. ORDER FORM — "Order This Design" on every live card, sent via WhatsApp
+     ======================================================================== */
+  const WHATSAPP_NUMBER = '919876543210'; // country code + number, digits only
+
+  const initOrderForm = () => {
+    if (!$('.live-grid') || typeof window.bootstrap === 'undefined') return;
+
+    const field = ({ id, name, label, type = 'text', required = false, max = 80, cls = '' }) => `
+      <div class="field ${cls}">
+        <input id="${id}" name="${name}" type="${type}" ${type === 'text' ? `placeholder=" " maxlength="${max}"` : ''} autocomplete="off" ${required ? `required aria-describedby="${id}Err"` : ''}>
+        <label for="${id}">${label}${required ? ' *' : ''}</label>
+        ${required ? `<p class="field-error" id="${id}Err"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><span></span></p>` : ''}
+      </div>`;
+
+    document.body.insertAdjacentHTML('beforeend', `
+      <div class="modal fade modal-lux order-modal" id="orderModal" tabindex="-1" aria-labelledby="orderTitle" aria-hidden="true" data-lenis-prevent>
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+          <div class="modal-content">
+            <button class="modal-close order-close" type="button" data-bs-dismiss="modal" aria-label="Close order form"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            <div class="modal-body">
+              <div class="order-layout">
+                <aside class="order-design">
+                  <span class="sprig order-sprig" aria-hidden="true"></span>
+                  <img id="orderImg" src="assets/images/showcase/design-01.jpg" alt="" width="720" height="900">
+                  <div class="order-design-info">
+                    <span class="order-kicker">Your chosen design</span>
+                    <p class="order-name" id="orderName"></p>
+                    <p class="order-tags"><span class="live-tier" id="orderTier"></span> <span id="orderNo"></span></p>
+                    <a class="order-live" id="orderLive" href="#" target="_blank" rel="noopener">View live design <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                    <div class="order-couple" aria-hidden="true">
+                      <span class="order-couple-names" id="orderCouple"></span>
+                      <span id="orderWhen"></span>
+                    </div>
+                  </div>
+                </aside>
+                <div class="order-main">
+                  <form id="orderForm" novalidate>
+                    <h2 id="orderTitle">Tell Us About the <span class="script text-foil">Couple</span></h2>
+                    <p class="form-note">Fields marked * are required. You can add the rest later.</p>
+
+                    <fieldset>
+                      <legend><i class="bi bi-hearts" aria-hidden="true"></i> Bride &amp; Groom</legend>
+                      <div class="order-row">
+                        ${field({ id: 'oBride', name: 'bride', label: "Bride's Name", required: true })}
+                        ${field({ id: 'oGroom', name: 'groom', label: "Groom's Name", required: true })}
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend><i class="bi bi-people" aria-hidden="true"></i> Parents <small>Optional</small></legend>
+                      <div class="order-row">
+                        ${field({ id: 'oBrideParents', name: 'brideParents', label: "Bride's Parents", max: 120 })}
+                        ${field({ id: 'oGroomParents', name: 'groomParents', label: "Groom's Parents", max: 120 })}
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend><i class="bi bi-calendar-heart" aria-hidden="true"></i> Date &amp; Place</legend>
+                      <div class="order-row order-row--when">
+                        ${field({ id: 'oDate', name: 'date', label: 'Wedding Date', type: 'date', required: true, cls: 'field--date' })}
+                        ${field({ id: 'oTime', name: 'time', label: 'Time (optional)', type: 'time', cls: 'field--date' })}
+                        ${field({ id: 'oPlace', name: 'place', label: 'Venue / Place', required: true, max: 160 })}
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend><i class="bi bi-flower1" aria-hidden="true"></i> With Best Regards <small>Optional</small></legend>
+                      <div class="order-row">
+                        ${field({ id: 'oRegards', name: 'regards', label: 'From (family or friends)', max: 200 })}
+                        ${field({ id: 'oNote', name: 'note', label: 'Any special note', max: 500 })}
+                      </div>
+                    </fieldset>
+                    <button class="btn-lux btn-primary-lux order-submit" type="submit"><i class="bi bi-whatsapp" aria-hidden="true"></i> Continue on WhatsApp</button>
+                    <p class="form-note order-foot"><i class="bi bi-shield-check" aria-hidden="true"></i> Opens WhatsApp with your details filled in. No payment is taken here.</p>
+                  </form>
+                  <div class="order-done" id="orderDone" hidden>
+                    <span class="order-done-icon" aria-hidden="true"><i class="bi bi-envelope-heart"></i></span>
+                    <h3 tabindex="-1">One last step</h3>
+                    <p>Your details are ready in WhatsApp. Press <strong>Send</strong> there to place your request with us.</p>
+                    <a class="btn-lux btn-primary-lux" id="orderRetry" href="#" target="_blank" rel="noopener"><i class="bi bi-whatsapp" aria-hidden="true"></i> Open WhatsApp</a>
+                    <button class="order-edit" type="button">Edit my details</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`);
+
+    const modalEl = $('#orderModal');
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    const form = $('#orderForm');
+    const done = $('#orderDone');
+    const f = form.elements;
+    let design = 0;
+    let opener = null;
+
+    const now = new Date();
+    const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+    f.date.min = today;
+
+    const longDate = (v) => {
+      const [y, m, day] = v.split('-').map(Number);
+      return new Date(y, m - 1, day).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    };
+    // The couple's names and date appear beside the design as they are typed
+    const updateCouple = () => {
+      $('#orderCouple').textContent = `${f.bride.value.trim() || 'Bride'} & ${f.groom.value.trim() || 'Groom'}`;
+      $('#orderWhen').textContent = f.date.value ? longDate(f.date.value) : 'Your wedding date';
+    };
+    form.addEventListener('input', updateCouple);
+    updateCouple();
+
+    const showForm = (on) => { form.hidden = !on; done.hidden = on; };
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-order]');
+      if (!btn) return;
+      opener = btn;
+      design = Number(btn.dataset.order);
+      const d = LIVE_DESIGNS[design];
+      const n = String(design + 1).padStart(2, '0');
+      $('#orderImg').src = `assets/images/showcase/design-${n}.jpg`;
+      $('#orderImg').alt = `${d.name} invitation design`;
+      $('#orderName').textContent = d.name;
+      $('#orderTier').textContent = TIER_LABEL[d.tier];
+      $('#orderTier').className = `live-tier tpl-tier--${d.tier}`;
+      $('#orderNo').textContent = `Design ${n}`;
+      $('#orderLive').href = d.url;
+      showForm(true);
+      modal.show();
+    });
+    modalEl.addEventListener('hidden.bs.modal', () => { if (opener && opener.isConnected) opener.focus({ preventScroll: true }); });
+
+    const rules = {
+      bride: (v) => (v.trim().length >= 2 ? '' : "Please enter the bride's name."),
+      groom: (v) => (v.trim().length >= 2 ? '' : "Please enter the groom's name."),
+      date: (v) => (!v ? 'Please choose a date.' : v >= today ? '' : 'The wedding date should be in the future.'),
+      place: (v) => (v.trim().length >= 2 ? '' : 'Please enter the venue or city.'),
+    };
+    const validate = (input) => {
+      const msg = rules[input.name](input.value);
+      const wrap = input.closest('.field');
+      wrap.classList.toggle('is-invalid', !!msg);
+      input.setAttribute('aria-invalid', String(!!msg));
+      $('.field-error span', wrap).textContent = msg;
+      return !msg;
+    };
+    Object.keys(rules).forEach((name) => {
+      // Once a field has shown an error, clear it as soon as it is corrected
+      f[name].addEventListener('input', () => { if (f[name].hasAttribute('aria-invalid')) validate(f[name]); });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bad = Object.keys(rules).map((n) => f[n]).filter((input) => !validate(input));
+      if (bad.length) { bad[0].focus(); return; }
+
+      const d = LIVE_DESIGNS[design];
+      const val = (n) => f[n].value.trim();
+      const lines = [
+        'Hi The Digital Shadhi, I would like to order this invitation:',
+        '',
+        ['Design', `${d.name} (Design ${String(design + 1).padStart(2, '0')}, ${TIER_LABEL[d.tier]})`],
+        ['Bride', val('bride')],
+        ['Groom', val('groom')],
+        ["Bride's parents", val('brideParents')],
+        ["Groom's parents", val('groomParents')],
+        ['Date', longDate(val('date'))],
+        ['Time', val('time')],
+        ['Place', val('place')],
+        ['With best regards', val('regards')],
+        ['Notes', val('note')],
+      ].filter((l) => !Array.isArray(l) || l[1]).map((l) => (Array.isArray(l) ? `*${l[0]}:* ${l[1]}` : l));
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+
+      $('#orderRetry').href = url;
+      window.open(url, '_blank', 'noopener');
+      showForm(false);
+      $('h3', done).focus();
+    });
+    $('.order-edit', done).addEventListener('click', () => { showForm(true); f.bride.focus(); });
   };
 
   /* ========================================================================
@@ -1266,7 +1524,7 @@
       form.elements.message.value = `Hi! I'd love to customize the "${tpl.name}" template for our wedding.`;
     }
     if (plan && form.elements.budget) {
-      const map = { silver: 'under-1000', gold: '1000-3000', royal: '3000-5000' };
+      const map = { basic: '1000-3000', premium: '1000-3000' };
       if (map[plan]) form.elements.budget.value = map[plan];
     }
     // Wedding date cannot be in the past
@@ -1420,6 +1678,7 @@
     initPricingSlider();
     initTemplatesPage();
     initModals();
+    initOrderForm();
     initCountdown();
     initBentoGlow();
     initCTAHearts();
